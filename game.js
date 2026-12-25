@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 const TOTAL = 8;
 const COLORS = [0x9f80f6, 0x68d5bf, 0xffc575, 0xf296ba, 0x76c5f0, 0xb5a0f4, 0x80cfac, 0xffb798];
 const keys = new Set();
+const joy = { x: 0, y: 0, pointer: null };
 const state = { mode: 'lobby', difficulty: 'easy', score: 0, lives: 3, stage: 0, streak: 0, elapsed: 0, correct: 0, wrong: 0, questions: [], muted: false };
 let renderer;
 try {
@@ -277,20 +278,20 @@ function checkpoint() {
 function startGame() {
   Object.assign(state, { mode: 'playing', score: 0, lives: 3, stage: 0, streak: 0, elapsed: 0, correct: 0, wrong: 0 });
   state.questions = Array.from({ length: TOTAL }, (_, i) => makeQuestion(state.difficulty, i));
-  updateGateLabels(); keys.clear(); checkpoint(); cameraPitch = 0.43; wrongCooldown = 0; jumpBuffer = 0;
+  updateGateLabels(); keys.clear(); resetJoystick(); checkpoint(); cameraPitch = 0.43; wrongCooldown = 0; jumpBuffer = 0;
   for (const coin of coins) { coin.taken = false; coin.mesh.visible = true; }
   player.scale.setScalar(1); $('lobby').classList.add('hidden'); $('footer').classList.add('hidden');
   $('hud').classList.remove('hidden'); $('modal').classList.add('hidden'); document.body.classList.add('playing');
   updateHUD(); sound([392, 523, 659]); toast('✦ Ayo! Ikuti jembatan menuju pulau pertama.');
 }
 function goHome() {
-  state.mode = 'lobby'; keys.clear(); $('modal').classList.add('hidden'); $('hud').classList.add('hidden');
+  state.mode = 'lobby'; keys.clear(); resetJoystick(); $('modal').classList.add('hidden'); $('hud').classList.add('hidden');
   $('lobby').classList.remove('hidden'); $('footer').classList.remove('hidden'); document.body.classList.remove('playing');
   $('toast').className = ''; clearTimeout(toastTimeout);
   if (best) $('best-label').textContent = `Rekor terbaikmu: ${best.toLocaleString('id-ID')} poin. Bisa lebih tinggi?`;
 }
 function showModal({ symbol = '✦', eyebrow = 'TARIK NAPAS SEBENTAR', title, text, primary, secondary = 'Kembali ke beranda', action, back = goHome, results = '' }) {
-  keys.clear(); $('modal-symbol').textContent = symbol; $('modal-eyebrow').textContent = eyebrow;
+  keys.clear(); resetJoystick(); $('modal-symbol').textContent = symbol; $('modal-eyebrow').textContent = eyebrow;
   $('modal-title').textContent = title; $('modal-text').innerHTML = text; $('modal-primary').innerHTML = `${primary} <span>→</span>`;
   $('modal-secondary').textContent = secondary; $('result-stats').innerHTML = results;
   modalAction = action; secondaryAction = back; $('modal').classList.remove('hidden');
@@ -303,7 +304,7 @@ function pause() {
 function help() {
   if (state.mode === 'over' || state.mode === 'won') return;
   const wasPlaying = state.mode === 'playing' || state.mode === 'paused'; if (wasPlaying) state.mode = 'paused';
-  showModal({ symbol: '💡', eyebrow: 'CARA BERMAIN', title: 'Siap jadi jagoan?', text: '<b>W A S D / tombol panah</b> untuk bergerak.<br><b>Spasi</b> untuk melompat. Seret layar untuk kamera.<br>Di setiap pulau, hitung soal lalu masuki gerbang jawabannya. Ambil kristal untuk bonus!<br><br>Jawaban salah atau jatuh mengurangi satu nyawa. Ada 8 pulau dan satu piala menantimu.', primary: wasPlaying ? 'Kembali bermain' : 'Mengerti, ayo!', secondary: 'Tutup', action: wasPlaying ? resume : () => $('modal').classList.add('hidden'), back: wasPlaying ? resume : () => $('modal').classList.add('hidden') });
+  showModal({ symbol: '💡', eyebrow: 'CARA BERMAIN', title: 'Siap jadi jagoan?', text: '<b>W A S D / tombol panah</b> untuk bergerak (di HP: geser joystick kiri).<br><b>Spasi</b> untuk melompat. Seret layar untuk kamera.<br>Di setiap pulau, hitung soal lalu masuki gerbang jawabannya. Ambil kristal untuk bonus!<br><br>Jawaban salah atau jatuh mengurangi satu nyawa. Ada 8 pulau dan satu piala menantimu.', primary: wasPlaying ? 'Kembali bermain' : 'Mengerti, ayo!', secondary: 'Tutup', action: wasPlaying ? resume : () => $('modal').classList.add('hidden'), back: wasPlaying ? resume : () => $('modal').classList.add('hidden') });
 }
 function burst(pos, color = 0xb697ff, amount = 24) {
   for (let i = 0; i < amount; i++) {
@@ -346,10 +347,12 @@ function win() {
 function hasFloor(x, z) { return surfaces.some(s => Math.abs(x - s.x) < s.w / 2 + 0.22 && Math.abs(z - s.z) < s.d / 2 + 0.22); }
 function physics(dt, time) {
   state.elapsed += dt; $('timer').textContent = formatTime(state.elapsed); wrongCooldown = Math.max(0, wrongCooldown - dt);
-  const inputX = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'));
-  const inputZ = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp'));
-  const move = new THREE.Vector3(inputX, 0, inputZ).normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, cameraYaw);
-  moving = move.lengthSq() > 0;
+  const inputX = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft')) + joy.x;
+  const inputZ = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp')) - joy.y;
+  const strength = Math.min(1, Math.hypot(inputX, inputZ));
+  const move = new THREE.Vector3();
+  if (strength > 0.001) move.set(inputX, 0, inputZ).normalize().multiplyScalar(strength).applyAxisAngle(THREE.Object3D.DEFAULT_UP, cameraYaw);
+  moving = strength > 0.01;
   const speed = keys.has('ShiftLeft') ? 12 : 9;
   const previous = playerPos.clone();
   playerPos.addScaledVector(move, speed * dt);
@@ -470,7 +473,7 @@ window.addEventListener('keydown', e => {
   if (state.mode === 'playing') { keys.add(e.code); if (e.code === 'Space') jumpBuffer = 0.2; }
 });
 window.addEventListener('keyup', e => keys.delete(e.code));
-window.addEventListener('blur', () => { keys.clear(); if (state.mode === 'playing') pause(); });
+window.addEventListener('blur', () => { keys.clear(); resetJoystick(); if (state.mode === 'playing') pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state.mode === 'playing') pause(); });
 renderer.domElement.addEventListener('pointerdown', e => {
   if (state.mode !== 'playing') return;
@@ -483,10 +486,36 @@ renderer.domElement.addEventListener('pointermove', e => {
 });
 renderer.domElement.addEventListener('pointerup', () => drag = null);
 renderer.domElement.addEventListener('pointercancel', () => drag = null);
-document.querySelectorAll('[data-key]').forEach(button => {
-  button.addEventListener('pointerdown', e => { e.preventDefault(); if (state.mode === 'playing') keys.add(button.dataset.key); button.setPointerCapture(e.pointerId); });
-  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(event, () => keys.delete(button.dataset.key));
+const joystickEl = $('joystick'), joyKnob = $('joystick-knob');
+let joyMax = 34;
+function setJoystick(clientX, clientY) {
+  const rect = joystickEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  let dx = clientX - cx, dy = clientY - cy;
+  const dist = Math.hypot(dx, dy);
+  if (dist > joyMax) { dx = dx / dist * joyMax; dy = dy / dist * joyMax; }
+  const dead = joyMax * 0.16;
+  if (dist < dead) { joy.x = 0; joy.y = 0; }
+  else {
+    const scaled = Math.min(1, (dist - dead) / (joyMax - dead));
+    joy.x = dx / joyMax * scaled; joy.y = -dy / joyMax * scaled;
+  }
+  joyKnob.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
+}
+function resetJoystick() {
+  joy.x = 0; joy.y = 0; joy.pointer = null;
+  joyKnob.style.transform = 'translate(0px,0px)';
+}
+joystickEl.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (state.mode !== 'playing') return;
+  const rect = joystickEl.getBoundingClientRect();
+  joyMax = rect.width * 0.34; joy.pointer = e.pointerId;
+  joystickEl.setPointerCapture(e.pointerId); setJoystick(e.clientX, e.clientY);
 });
+joystickEl.addEventListener('pointermove', e => { if (e.pointerId === joy.pointer) setJoystick(e.clientX, e.clientY); });
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) joystickEl.addEventListener(event, e => { if (e.pointerId === joy.pointer) resetJoystick(); });
+joystickEl.addEventListener('contextmenu', e => e.preventDefault());
 $('jump-btn').addEventListener('pointerdown', e => { e.preventDefault(); if (state.mode === 'playing') { keys.add('Space'); jumpBuffer = 0.2; } });
 for (const event of ['pointerup', 'pointercancel']) $('jump-btn').addEventListener(event, () => keys.delete('Space'));
 window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
