@@ -1,0 +1,8 @@
+{
+  "name": "mathblock-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.mjs", "check": "node --check game.js" },
+  "dependencies": { "three": "0.180.0" }
+}

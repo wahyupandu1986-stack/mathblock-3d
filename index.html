@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#784dff">
+  <title>MATHBLOCK — Petualangan Angka 3D</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23784dff'/%3E%3Ctext x='32' y='46' font-size='44' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%2B%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="world" aria-label="Arena permainan matematika tiga dimensi"></div>
+  <div class="vignette"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Mathblock beranda"><span class="brand-icon">✚</span><span>MATH<span class="brand-light">BLOCK</span><small>ANGKA KECIL. PETUALANGAN BESAR.</small></span></a>
+    <div class="top-actions"><span class="live-dot"></span><span class="world-label">SKY ISLANDS</span><button id="sound-btn" class="icon-btn" aria-label="Nonaktifkan suara" title="Suara">♫</button><button id="help-btn" class="icon-btn" aria-label="Bantuan" title="Cara bermain">?</button></div>
+  </header>
+
+  <main id="lobby" class="lobby">
+    <div class="hero-copy">
+      <div class="eyebrow"><span></span> PETUALANGAN MATEMATIKA 3D</div>
+      <h1>Dunia balok.<br>Otak <span>jago.</span></h1>
+      <p>Lompati pulau di atas awan, pecahkan teka-teki angka,<br class="desktop"> dan temukan jalanmu menuju piala!</p>
+      <div class="features"><span>◈ &nbsp;8 pulau tantangan</span><span>✦ &nbsp;Belajar sambil main</span></div>
+      <div class="setup-card">
+        <div class="field-label">PILIH TANTANGANMU</div>
+        <div id="difficulty" class="difficulty" role="group" aria-label="Tingkat kesulitan">
+          <button data-level="easy" class="selected"><span>🌱</span>Santai<small>Tambah & kurang</small></button>
+          <button data-level="normal"><span>⚡</span>Jagoan<small>Kali & bagi juga</small></button>
+          <button data-level="hard"><span>🔥</span>Legenda<small>Operasi campuran</small></button>
+        </div>
+        <div class="avatar-row"><span>WARNA KARAKTER</span><div id="colors" class="colors"><button data-color="#8354ff" style="--swatch:#8354ff" class="selected" aria-label="Ungu"></button><button data-color="#24b8c7" style="--swatch:#24b8c7" aria-label="Toska"></button><button data-color="#ff8163" style="--swatch:#ff8163" aria-label="Jingga"></button><button data-color="#ec65ae" style="--swatch:#ec65ae" aria-label="Merah muda"></button></div></div>
+        <button id="play-btn" class="primary">Ayo, berpetualang! <span>↗</span></button>
+        <div class="play-note"><span class="key">W A S D</span> bergerak <span class="note-dot">·</span> <span class="key">SPACE</span> lompat</div>
+      </div>
+      <div class="personal-best">♛ <span id="best-label">Petualangan hebat dimulai dari satu langkah.</span></div>
+    </div>
+    <div class="world-caption"><span class="caption-icon">✦</span><div>SKY ISLANDS<small>Jangan lihat ke bawah. Lihat peluang!</small></div><span class="caption-line"></span><span class="world-number">01 / 01</span></div>
+    <div class="floating-note"><span>💡</span><div>Jalan yang benar?<strong>Jawabannya ada di kepalamu.</strong></div></div>
+  </main>
+
+  <section id="hud" class="hidden" aria-label="Status permainan">
+    <div class="hud-stats"><div class="stat"><span>✦</span><div><small>SKOR</small><b id="score">0</b></div></div><div class="stat"><span>◷</span><div><small>WAKTU</small><b id="timer">00:00</b></div></div><div class="stat hearts" id="hearts" aria-label="3 nyawa">♥ ♥ ♥</div><button id="pause-btn" class="icon-btn" aria-label="Jeda">Ⅱ</button></div>
+    <div class="question-card"><div class="question-meta"><span id="island-label">PULAU 01 / 08</span><span id="streak">AYO MULAI!</span></div><h2 id="question">Siap berpetualang?</h2><p id="question-hint">Masuki gerbang dengan jawaban yang benar.</p><div class="progress-track"><div id="progress"></div></div></div>
+    <div class="journey"><span>⚑</span><div id="journey-dots"></div><span>♛</span></div>
+    <div class="controls-hint"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Bergerak</span><span><kbd>SPACE</kbd> Lompat</span><span>↔ Seret untuk kamera</span><span><kbd>ESC</kbd> Jeda</span></div>
+    <button id="respawn-btn" class="respawn-btn" title="Kembali ke checkpoint">↻ Checkpoint</button>
+    <div id="touch-controls"><div class="dpad"><button data-key="KeyW" aria-label="Maju">▲</button><button data-key="KeyA" aria-label="Kiri">◀</button><button data-key="KeyS" aria-label="Mundur">▼</button><button data-key="KeyD" aria-label="Kanan">▶</button></div><button id="jump-btn" aria-label="Lompat">↑<small>LOMPAT</small></button></div>
+  </section>
+
+  <div id="toast" role="status"></div>
+  <div id="modal" class="modal hidden"><div class="modal-card"><div id="modal-symbol" class="modal-symbol">✦</div><div id="modal-eyebrow" class="eyebrow">PETUALANGANMU</div><h2 id="modal-title">Game dijeda</h2><p id="modal-text"></p><div id="result-stats"></div><button id="modal-primary" class="primary">Lanjut bermain <span>→</span></button><button id="modal-secondary" class="secondary">Kembali ke beranda</button></div></div>
+  <div id="loading"><div class="loading-cube">✚</div><strong>Menyiapkan dunia balok...</strong><span>Petualanganmu sebentar lagi dimulai.</span></div>
+  <footer id="footer"><span>DIBUAT UNTUK RASA INGIN TAHU.</span><span>100% main. 100% belajar. <span class="footer-star">✦</span></span></footer>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
