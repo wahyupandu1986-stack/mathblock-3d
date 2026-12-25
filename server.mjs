@@ -16,4 +16,4 @@ const server = http.createServer(async (req, res) => {
     res.end(body);
   } catch { res.writeHead(404).end('Not found'); }
 });
-server.listen(Number(process.env.PORT || 4173), '127.0.0.1', () => console.log('Mathblock siap di http://127.0.0.1:4173'));
+server.listen(Number(process.env.PORT || 4173), '0.0.0.0', () => console.log('Mathblock siap di http://0.0.0.0:4173'));

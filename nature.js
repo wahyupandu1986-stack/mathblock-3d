@@ -1,4 +1,4 @@
-import * as THREE from './node_modules/three/build/three.module.js';
+import * as THREE from 'https://esm.sh/three@0.180.0';
 
 // Everything is generated locally: no external textures, models, or downloads.
 export function createNature(scene, renderer) {
