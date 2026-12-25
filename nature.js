@@ -347,7 +347,7 @@ export function createNature(scene, renderer) {
       camera.getWorldDirection(cameraDirection); guideDirection.subVectors(g.world, camera.position).normalize();
       g.arm.rotation.z = distance < 19 ? -2.35 + Math.sin(elapsed * 5 + g.phase) * 0.25 : -0.08;
       if (distance < 23) { const target = Math.atan2(playerPos.x - g.world.x, playerPos.z - g.world.z); g.root.rotation.y += Math.atan2(Math.sin(target - g.root.rotation.y), Math.cos(target - g.root.rotation.y)) * Math.min(1, dt * 3); }
-      g.bubble.visible = distance < 21 && cameraDirection.dot(guideDirection) > 0.18; g.bubble.position.y = 4 + Math.sin(elapsed * 2 + g.phase) * 0.07;
+      g.bubble.visible = window.innerWidth > 800 && distance < 21 && cameraDirection.dot(guideDirection) > 0.18; g.bubble.position.y = 4 + Math.sin(elapsed * 2 + g.phase) * 0.07;
       g.bubble.material.opacity = THREE.MathUtils.clamp((21 - distance) / 6, 0, 1);
     }
     for (const b of balloons) { b.object.position.y = b.base + Math.sin(elapsed * 0.27 + b.phase) * 1.4; b.object.rotation.z = Math.sin(elapsed * 0.2 + b.phase) * 0.04; }

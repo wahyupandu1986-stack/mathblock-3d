@@ -411,10 +411,10 @@ function updateCamera(dt, time) {
     player.position.copy(playerPos);
     player.position.y += visualBob;
     if (wrongCooldown > 0) player.visible = Math.sin(time * 22) > -0.4; else player.visible = true;
-    const distance = innerWidth < 801 ? 22 : 17;
-    targetCamera.set(playerPos.x + Math.sin(cameraYaw) * distance, playerPos.y + 3 + Math.sin(cameraPitch) * distance, playerPos.z + Math.cos(cameraYaw) * distance);
+    const mobile = innerWidth < 801, distance = mobile ? 22 : 17, pitch = cameraPitch + (mobile ? 0.19 : 0);
+    targetCamera.set(playerPos.x + Math.sin(cameraYaw) * distance, playerPos.y + 3 + Math.sin(pitch) * distance, playerPos.z + Math.cos(cameraYaw) * distance);
     camera.position.lerp(targetCamera, 1 - Math.exp(-dt * 7));
-    lookTarget.set(playerPos.x, playerPos.y + 1.3, playerPos.z - 3); camera.lookAt(lookTarget);
+    lookTarget.set(playerPos.x, playerPos.y + 1.2, playerPos.z - (mobile ? 5 : 3)); camera.lookAt(lookTarget);
     sunlight.position.set(playerPos.x - 34, 24, playerPos.z - 65); sunlight.target.position.set(playerPos.x, 0, playerPos.z - 12);
   }
 }
